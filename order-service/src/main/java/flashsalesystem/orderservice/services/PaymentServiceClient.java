@@ -7,6 +7,8 @@ import flashsalesystem.orderservice.exceptions.UnexpectedPaymentException;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -15,6 +17,8 @@ import org.springframework.web.client.RestClient;
 public class PaymentServiceClient
 {
     private final RestClient paymentServiceRestClient;
+
+    private static final Logger log = LoggerFactory.getLogger(OrderService.class);
 
     public PaymentServiceClient(RestClient paymentServiceRestClient)
     {
@@ -36,9 +40,13 @@ public class PaymentServiceClient
                         return PaymentResults.PAYMENT_FAILED;
                     else if (response.getStatusCode().isSameCodeAs(HttpStatus.BAD_GATEWAY))
                     {
+                        log.atInfo()
+                                .log("Payment processor error, retrying");
                         throw new PaymentProcessorException("Payment processor error");
                     } else
                     {
+                        log.atInfo()
+                                .log("Unexpected payment error, retrying");
                         throw new UnexpectedPaymentException("Unexpected payment error");
                     }
                 });
