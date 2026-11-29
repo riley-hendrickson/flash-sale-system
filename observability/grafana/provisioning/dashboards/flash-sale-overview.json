@@ -18,9 +18,14 @@
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
+  "id": null,
+  "links": [],
   "liveNow": false,
   "panels": [
     {
+      "id": 100,
+      "type": "row",
+      "title": "At a glance",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -28,15 +33,30 @@
         "x": 0,
         "y": 0
       },
-      "id": 15,
-      "title": "At a glance",
-      "type": "row"
+      "panels": []
     },
     {
+      "id": 1,
+      "type": "stat",
+      "title": "Order Rate",
+      "description": "",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "Order Rate",
+          "editorMode": "code",
+          "expr": "sum(rate(http_server_requests_seconds_count{application=\"order-service\", uri=\"/orders\", method=\"POST\"}[$__rate_interval]))",
+          "legendFormat": "__auto",
+          "range": true
+        }
+      ],
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -56,15 +76,9 @@
             ]
           },
           "unit": "reqps"
-        }
+        },
+        "overrides": []
       },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 1
-      },
-      "id": 1,
       "options": {
         "colorMode": "value",
         "graphMode": "area",
@@ -83,27 +97,35 @@
         "wideLayout": true
       },
       "pluginVersion": "13.0.14",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 1
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Order Error Ratio",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
+          "refId": "A",
           "editorMode": "code",
-          "expr": "sum(rate(http_server_requests_seconds_count{application=\"order-service\", uri=\"/orders\", method=\"POST\"}[$__rate_interval]))",
+          "expr": "(\r\n  sum(rate(http_server_requests_seconds_count{application=\"order-service\", uri=\"/orders\", method=\"POST\", outcome=\"SERVER_ERROR\"}[$__rate_interval]))\r\n  or vector(0)\r\n)\r\n/\r\nsum(rate(http_server_requests_seconds_count{application=\"order-service\", uri=\"/orders\", method=\"POST\"}[$__rate_interval]))",
           "legendFormat": "__auto",
-          "range": true,
-          "refId": "Order Rate"
+          "range": true
         }
       ],
-      "title": "Order Rate",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -129,15 +151,9 @@
             ]
           },
           "unit": "percentunit"
-        }
+        },
+        "overrides": []
       },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 1
-      },
-      "id": 2,
       "options": {
         "colorMode": "value",
         "graphMode": "area",
@@ -156,27 +172,35 @@
         "wideLayout": true
       },
       "pluginVersion": "13.0.14",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 1
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "p99 Order Latency",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
+          "refId": "A",
           "editorMode": "code",
-          "expr": "(\r\n  sum(rate(http_server_requests_seconds_count{application=\"order-service\", uri=\"/orders\", method=\"POST\", outcome=\"SERVER_ERROR\"}[$__rate_interval]))\r\n  or vector(0)\r\n)\r\n/\r\nsum(rate(http_server_requests_seconds_count{application=\"order-service\", uri=\"/orders\", method=\"POST\"}[$__rate_interval]))",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{application=\"order-service\", uri=\"/orders\", method=\"POST\"}[$__rate_interval])))",
           "legendFormat": "__auto",
-          "range": true,
-          "refId": "A"
+          "range": true
         }
       ],
-      "title": "Order Error Ratio",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -200,15 +224,9 @@
             ]
           },
           "unit": "s"
-        }
+        },
+        "overrides": []
       },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 9
-      },
-      "id": 3,
       "options": {
         "colorMode": "value",
         "graphMode": "area",
@@ -227,27 +245,35 @@
         "wideLayout": true
       },
       "pluginVersion": "13.0.14",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 9
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Services Up",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
+          "refId": "A",
           "editorMode": "code",
-          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{application=\"order-service\", uri=\"/orders\", method=\"POST\"}[$__rate_interval])))",
+          "expr": "sum(up{job=\"flash-sale-services\"})",
           "legendFormat": "__auto",
-          "range": true,
-          "refId": "A"
+          "range": true
         }
       ],
-      "title": "p99 Order Latency",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -266,15 +292,9 @@
               }
             ]
           }
-        }
+        },
+        "overrides": []
       },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 9
-      },
-      "id": 4,
       "options": {
         "colorMode": "value",
         "graphMode": "area",
@@ -293,27 +313,35 @@
         "wideLayout": true
       },
       "pluginVersion": "13.0.14",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 9
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Orders by Outcome",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
+          "refId": "A",
           "editorMode": "code",
-          "expr": "sum(up{job=\"flash-sale-services\"})",
-          "legendFormat": "__auto",
-          "range": true,
-          "refId": "A"
+          "expr": "sum by (outcome) (rate(orders_processed_total{application=\"order-service\"}[$__rate_interval]))",
+          "legendFormat": "{{outcome}}",
+          "range": true
         }
       ],
-      "title": "Services Up",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -366,15 +394,9 @@
               }
             ]
           }
-        }
+        },
+        "overrides": []
       },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 17
-      },
-      "id": 14,
       "options": {
         "annotations": {
           "clustering": -1,
@@ -393,23 +415,17 @@
         }
       },
       "pluginVersion": "13.0.14",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "sum by (outcome) (rate(orders_processed_total{application=\"order-service\"}[$__rate_interval]))",
-          "legendFormat": "{{outcome}}",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Orders by Outcome",
-      "type": "timeseries"
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 17
+      }
     },
     {
+      "id": 101,
+      "type": "row",
+      "title": "Order Traffic",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -417,15 +433,57 @@
         "x": 0,
         "y": 25
       },
-      "id": 16,
-      "title": "Order Traffic",
-      "type": "row"
+      "panels": []
     },
     {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Order Latency Percentiles",
+      "description": "",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "editorMode": "code",
+          "exemplar": true,
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(http_server_requests_seconds_bucket{application=\"order-service\", uri=\"/orders\", method=\"POST\"}[$__rate_interval])))",
+          "legendFormat": "p50",
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "editorMode": "code",
+          "exemplar": true,
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{application=\"order-service\", uri=\"/orders\", method=\"POST\"}[$__rate_interval])))",
+          "instant": false,
+          "legendFormat": "p95",
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "C",
+          "editorMode": "code",
+          "exemplar": true,
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{application=\"order-service\", uri=\"/orders\", method=\"POST\"}[$__rate_interval])))",
+          "instant": false,
+          "legendFormat": "p99",
+          "range": true
+        }
+      ],
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -478,15 +536,9 @@
               }
             ]
           }
-        }
+        },
+        "overrides": []
       },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 26
-      },
-      "id": 6,
       "options": {
         "annotations": {
           "clustering": -1,
@@ -505,51 +557,35 @@
         }
       },
       "pluginVersion": "13.0.14",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 26
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Order Requests by Status",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
+          "refId": "A",
           "editorMode": "code",
-          "expr": "histogram_quantile(0.50, sum by (le) (rate(http_server_requests_seconds_bucket{application=\"order-service\", uri=\"/orders\", method=\"POST\"}[$__rate_interval])))",
-          "legendFormat": "p50",
-          "range": true,
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{application=\"order-service\", uri=\"/orders\", method=\"POST\"}[$__rate_interval])))",
-          "instant": false,
-          "legendFormat": "p95",
-          "range": true,
-          "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{application=\"order-service\", uri=\"/orders\", method=\"POST\"}[$__rate_interval])))",
-          "instant": false,
-          "legendFormat": "p99",
-          "range": true,
-          "refId": "C"
+          "expr": "sum by (status) (rate(http_server_requests_seconds_count{application=\"order-service\", uri=\"/orders\", method=\"POST\"}[$__rate_interval]))",
+          "legendFormat": "{{status}}",
+          "range": true
         }
       ],
-      "title": "Order Latency Percentiles",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -602,54 +638,56 @@
               }
             ]
           }
+        },
+        "overrides": []
+      },
+      "options": {
+        "annotations": {
+          "clustering": -1,
+          "multiLane": false
+        },
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
         }
       },
+      "pluginVersion": "13.0.14",
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 12,
         "y": 26
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Error Ratio Over Time",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
       },
-      "id": 5,
-      "options": {
-        "annotations": {
-          "clustering": -1,
-          "multiLane": false
-        },
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "single",
-          "sort": "none"
-        }
-      },
-      "pluginVersion": "13.0.14",
       "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
+          "refId": "A",
           "editorMode": "code",
-          "expr": "sum by (status) (rate(http_server_requests_seconds_count{application=\"order-service\", uri=\"/orders\", method=\"POST\"}[$__rate_interval]))",
-          "legendFormat": "{{status}}",
-          "range": true,
-          "refId": "A"
+          "expr": "(\r\n  sum(rate(http_server_requests_seconds_count{application=\"order-service\", uri=\"/orders\", method=\"POST\", outcome=\"SERVER_ERROR\"}[$__rate_interval]))\r\n  or vector(0)\r\n)\r\n/\r\nsum(rate(http_server_requests_seconds_count{application=\"order-service\", uri=\"/orders\", method=\"POST\"}[$__rate_interval]))",
+          "legendFormat": "error ratio",
+          "range": true
         }
       ],
-      "title": "Order Requests by Status",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -702,15 +740,9 @@
               }
             ]
           }
-        }
+        },
+        "overrides": []
       },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 34
-      },
-      "id": 7,
       "options": {
         "annotations": {
           "clustering": -1,
@@ -729,23 +761,17 @@
         }
       },
       "pluginVersion": "13.0.14",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "(\r\n  sum(rate(http_server_requests_seconds_count{application=\"order-service\", uri=\"/orders\", method=\"POST\", outcome=\"SERVER_ERROR\"}[$__rate_interval]))\r\n  or vector(0)\r\n)\r\n/\r\nsum(rate(http_server_requests_seconds_count{application=\"order-service\", uri=\"/orders\", method=\"POST\"}[$__rate_interval]))",
-          "legendFormat": "error ratio",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Error Ratio Over Time",
-      "type": "timeseries"
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 34
+      }
     },
     {
+      "id": 102,
+      "type": "row",
+      "title": "Downstream",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -753,15 +779,30 @@
         "x": 0,
         "y": 42
       },
-      "id": 17,
-      "title": "Downstream",
-      "type": "row"
+      "panels": []
     },
     {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Outgoing Call p99 by Downstream Service",
+      "description": "",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "editorMode": "code",
+          "expr": "histogram_quantile(0.99, sum by (le, client_name) (rate(http_client_requests_seconds_bucket{application=\"order-service\"}[$__rate_interval])))",
+          "legendFormat": "{{client_name}}",
+          "range": true
+        }
+      ],
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -814,54 +855,56 @@
               }
             ]
           }
+        },
+        "overrides": []
+      },
+      "options": {
+        "annotations": {
+          "clustering": -1,
+          "multiLane": false
+        },
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
         }
       },
+      "pluginVersion": "13.0.14",
       "gridPos": {
         "h": 9,
         "w": 8,
         "x": 0,
         "y": 43
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Outgoing Calls by Downstream Service and Outcome",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
       },
-      "id": 8,
-      "options": {
-        "annotations": {
-          "clustering": -1,
-          "multiLane": false
-        },
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "single",
-          "sort": "none"
-        }
-      },
-      "pluginVersion": "13.0.14",
       "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
+          "refId": "A",
           "editorMode": "code",
-          "expr": "histogram_quantile(0.99, sum by (le, client_name) (rate(http_client_requests_seconds_bucket{application=\"order-service\"}[$__rate_interval])))",
-          "legendFormat": "{{client_name}}",
-          "range": true,
-          "refId": "A"
+          "expr": "sum by (client_name, outcome) (rate(http_client_requests_seconds_count{application=\"order-service\"}[$__rate_interval]))",
+          "legendFormat": "{{client_name}} {{outcome}}",
+          "range": true
         }
       ],
-      "title": "Outgoing Call p99 by Downstream Service",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -914,15 +957,9 @@
               }
             ]
           }
-        }
+        },
+        "overrides": []
       },
-      "gridPos": {
-        "h": 9,
-        "w": 8,
-        "x": 8,
-        "y": 43
-      },
-      "id": 9,
       "options": {
         "annotations": {
           "clustering": -1,
@@ -941,27 +978,35 @@
         }
       },
       "pluginVersion": "13.0.14",
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 8,
+        "y": 43
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Payment-Service Observed Failure Ratio",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
+          "refId": "A",
           "editorMode": "code",
-          "expr": "sum by (client_name, outcome) (rate(http_client_requests_seconds_count{application=\"order-service\"}[$__rate_interval]))",
-          "legendFormat": "{{client_name}} {{outcome}}",
-          "range": true,
-          "refId": "A"
+          "expr": "(\r\n  sum(rate(http_server_requests_seconds_count{application=\"payment-service\", outcome=\"SERVER_ERROR\"}[$__rate_interval]))\r\n  or vector(0)\r\n)\r\n/\r\nsum(rate(http_server_requests_seconds_count{application=\"payment-service\"}[$__rate_interval]))",
+          "legendFormat": "failure ratio",
+          "range": true
         }
       ],
-      "title": "Outgoing Calls by Downstream Service and Outcome",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1017,15 +1062,9 @@
             ]
           },
           "unit": "percentunit"
-        }
+        },
+        "overrides": []
       },
-      "gridPos": {
-        "h": 9,
-        "w": 8,
-        "x": 16,
-        "y": 43
-      },
-      "id": 10,
       "options": {
         "annotations": {
           "clustering": -1,
@@ -1044,23 +1083,17 @@
         }
       },
       "pluginVersion": "13.0.14",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "(\r\n  sum(rate(http_server_requests_seconds_count{application=\"payment-service\", outcome=\"SERVER_ERROR\"}[$__rate_interval]))\r\n  or vector(0)\r\n)\r\n/\r\nsum(rate(http_server_requests_seconds_count{application=\"payment-service\"}[$__rate_interval]))",
-          "legendFormat": "failure ratio",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Payment-Service Observed Failure Ratio",
-      "type": "timeseries"
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 43
+      }
     },
     {
+      "id": 103,
+      "type": "row",
+      "title": "Resilience",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -1068,15 +1101,30 @@
         "x": 0,
         "y": 52
       },
-      "id": 18,
-      "title": "Resilience",
-      "type": "row"
+      "panels": []
     },
     {
+      "id": 11,
+      "type": "state-timeline",
+      "title": "Circuit Breaker State",
+      "description": "",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "editorMode": "code",
+          "expr": "resilience4j_circuitbreaker_state{application=\"order-service\"} == 1",
+          "legendFormat": "{{name}}: {{state}}",
+          "range": true
+        }
+      ],
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1107,15 +1155,9 @@
               }
             ]
           }
-        }
+        },
+        "overrides": []
       },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 53
-      },
-      "id": 11,
       "options": {
         "alignValue": "left",
         "annotations": {
@@ -1137,27 +1179,35 @@
         }
       },
       "pluginVersion": "13.0.14",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 53
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Calls Rejected by an Open Breaker",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
+          "refId": "A",
           "editorMode": "code",
-          "expr": "resilience4j_circuitbreaker_state{application=\"order-service\"} == 1",
-          "legendFormat": "{{name}}: {{state}}",
-          "range": true,
-          "refId": "A"
+          "expr": "sum by (name) (rate(resilience4j_circuitbreaker_not_permitted_calls_total{application=\"order-service\"}[$__rate_interval]))",
+          "legendFormat": "{{name}}",
+          "range": true
         }
       ],
-      "title": "Circuit Breaker State",
-      "type": "state-timeline"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1210,15 +1260,9 @@
               }
             ]
           }
-        }
+        },
+        "overrides": []
       },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 53
-      },
-      "id": 12,
       "options": {
         "annotations": {
           "clustering": -1,
@@ -1237,27 +1281,35 @@
         }
       },
       "pluginVersion": "13.0.14",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 53
+      }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Retries by Result",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
+          "refId": "A",
           "editorMode": "code",
-          "expr": "sum by (name) (rate(resilience4j_circuitbreaker_not_permitted_calls_total{application=\"order-service\"}[$__rate_interval]))",
-          "legendFormat": "{{name}}",
-          "range": true,
-          "refId": "A"
+          "expr": "sum by (kind) (rate(resilience4j_retry_calls_total{application=\"order-service\"}[$__rate_interval]))",
+          "legendFormat": "{{kind}}",
+          "range": true
         }
       ],
-      "title": "Calls Rejected by an Open Breaker",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1310,15 +1362,9 @@
               }
             ]
           }
-        }
+        },
+        "overrides": []
       },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 61
-      },
-      "id": 13,
       "options": {
         "annotations": {
           "clustering": -1,
@@ -1337,26 +1383,20 @@
         }
       },
       "pluginVersion": "13.0.14",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "sum by (kind) (rate(resilience4j_retry_calls_total{application=\"order-service\"}[$__rate_interval]))",
-          "legendFormat": "{{kind}}",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Retries by Result",
-      "type": "timeseries"
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 61
+      }
     }
   ],
-  "preload": false,
   "refresh": "",
-  "schemaVersion": 42,
+  "schemaVersion": 41,
+  "tags": [],
+  "templating": {
+    "list": []
+  },
   "time": {
     "from": "now-15m",
     "to": "now"
@@ -1377,7 +1417,6 @@
   },
   "timezone": "browser",
   "title": "Flash-Sale_System",
-  "version": 1,
-  "uid": "admvv22",
-  "id": null
+  "uid": "flash-sale-overview",
+  "version": 1
 }
