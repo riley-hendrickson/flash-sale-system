@@ -171,6 +171,9 @@ services:
       - "9090:9090"
     volumes:
       - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --enable-feature=exemplar-storage
 
   grafana:
     image: grafana/grafana:13.0
@@ -200,6 +203,16 @@ services:
     volumes:
       - ./observability/alloy/config.alloy:/etc/alloy/config.alloy
       - /var/run/docker.sock:/var/run/docker.sock
+
+  tempo:
+    image: grafana/tempo:main-5f336bd-2505-1
+    container_name: tempo
+    ports:
+      - "3200:3200"
+    volumes:
+      - ./observability/tempo/tempo.yml:/etc/tempo/tempo.yml
+    command:
+      - "-config.file=/etc/tempo/tempo.yml"
 
 volumes:
   postgres-data:
