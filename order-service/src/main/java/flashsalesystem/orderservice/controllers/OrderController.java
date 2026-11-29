@@ -5,6 +5,8 @@ import flashsalesystem.orderservice.dtos.OrderResponse;
 import flashsalesystem.orderservice.enums.OrderResults;
 import flashsalesystem.orderservice.metrics.OrderMetrics;
 import flashsalesystem.orderservice.services.OrderService;
+import io.micrometer.tracing.Span;
+import io.micrometer.tracing.Tracer;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,16 +21,20 @@ public class OrderController
 {
     private final OrderService orderService;
     private final OrderMetrics orderMetrics;
+    private final Tracer tracer;
 
-    public OrderController(OrderService orderService, OrderMetrics orderMetrics)
+    public OrderController(OrderService orderService, OrderMetrics orderMetrics, Tracer tracer)
     {
         this.orderService = orderService;
         this.orderMetrics = orderMetrics;
+        this.tracer = tracer;
     }
 
     @PostMapping
     public ResponseEntity<OrderResponse> placeOrder(@RequestBody OrderRequest orderRequest)
     {
+        Span span = tracer.currentSpan();
+        if(span != null) span.tag("order.id", orderRequest.orderId());
         try(MDC.MDCCloseable ignored = MDC.putCloseable("orderId", orderRequest.orderId()))
         {
             OrderResults result = orderService.placeOrder(orderRequest.productId(), orderRequest.quantity(), orderRequest.orderId(), orderRequest.amountDue());
