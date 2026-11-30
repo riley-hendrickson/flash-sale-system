@@ -10,6 +10,7 @@ services:
     container_name: config-server
     ports:
       - "8888:8888"
+      - "9888:8085"   # actuator (management port)
     attach: false
     environment:
       <<: *quiet-spring
@@ -25,6 +26,7 @@ services:
     container_name: inventory-service
     ports:
       - "8080:8080"
+      - "9080:8085"   # actuator (management port)
     depends_on:
       config-server:
         condition: service_healthy
@@ -47,6 +49,7 @@ services:
     container_name: order-service
     ports:
       - "8081:8081"
+      - "9081:8085"   # actuator (management port)
     depends_on:
       config-server:
         condition: service_healthy
@@ -65,6 +68,7 @@ services:
     container_name: payment-service
     ports:
       - "8082:8082"
+      - "9082:8085"   # actuator (management port)
     depends_on:
       config-server:
         condition: service_healthy
@@ -78,6 +82,7 @@ services:
     container_name: notification-service
     ports:
       - "8083:8083"
+      - "9083:8085"   # actuator (management port)
     depends_on:
       config-server:
         condition: service_healthy
