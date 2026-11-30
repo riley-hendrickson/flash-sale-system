@@ -18,7 +18,7 @@ public class PaymentServiceClient
 {
     private final RestClient paymentServiceRestClient;
 
-    private static final Logger log = LoggerFactory.getLogger(OrderService.class);
+    private static final Logger log = LoggerFactory.getLogger(PaymentServiceClient.class);
 
     public PaymentServiceClient(RestClient paymentServiceRestClient)
     {
