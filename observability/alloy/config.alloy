@@ -41,3 +41,8 @@ loki.write "local" {
     url = "http://loki:3100/loki/api/v1/push"
   }
 }
+
+// 6. Quiet down startup logging noise
+logging{
+    level = "warn"
+}
