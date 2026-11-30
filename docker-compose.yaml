@@ -174,6 +174,7 @@ services:
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --enable-feature=exemplar-storage
+      - --log.level=warn
 
   grafana:
     image: grafana/grafana:13.0
@@ -185,6 +186,7 @@ services:
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_LOG_LEVEL: warn
     depends_on:
       - prometheus
 
@@ -193,6 +195,9 @@ services:
     container_name: loki
     ports:
       - "3100:3100"
+    command:
+      - -config.file=/etc/loki/local-config.yaml
+      - -log.level=warn
 
   alloy:
     image: grafana/alloy:v1.22.0
