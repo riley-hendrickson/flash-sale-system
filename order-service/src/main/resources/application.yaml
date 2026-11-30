@@ -10,12 +10,28 @@ spring:
       value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
       properties:
         spring.json.add.type.headers: false
+    template:
+      observation-enabled: true
   security:
     oauth2:
       resourceserver:
         jwt:
           jwk-set-uri: http://keycloak:8084/realms/flash-sale-realm/protocol/openid-connect/certs
           issuer-uri: http://localhost:8084/realms/flash-sale-realm
+management:
+  server:
+    port: 8085
+  endpoints:
+    web:
+      exposure:
+        include: health, prometheus, refresh
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+        http.client.requests: true
 
 server:
   port: 8081

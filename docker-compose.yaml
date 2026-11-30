@@ -10,6 +10,7 @@ services:
     container_name: config-server
     ports:
       - "8888:8888"
+      - "9888:8085"   # actuator (management port)
     attach: false
     environment:
       <<: *quiet-spring
@@ -25,6 +26,7 @@ services:
     container_name: inventory-service
     ports:
       - "8080:8080"
+      - "9080:8085"   # actuator (management port)
     depends_on:
       config-server:
         condition: service_healthy
@@ -47,6 +49,7 @@ services:
     container_name: order-service
     ports:
       - "8081:8081"
+      - "9081:8085"   # actuator (management port)
     depends_on:
       config-server:
         condition: service_healthy
@@ -65,6 +68,7 @@ services:
     container_name: payment-service
     ports:
       - "8082:8082"
+      - "9082:8085"   # actuator (management port)
     depends_on:
       config-server:
         condition: service_healthy
@@ -78,6 +82,7 @@ services:
     container_name: notification-service
     ports:
       - "8083:8083"
+      - "9083:8085"   # actuator (management port)
     depends_on:
       config-server:
         condition: service_healthy
@@ -163,6 +168,61 @@ services:
     volumes:
       - keycloak_data:/opt/keycloak/data
       - ./keycloak:/opt/keycloak/data/import:ro
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --enable-feature=exemplar-storage
+      - --log.level=warn
+
+  grafana:
+    image: grafana/grafana:13.0
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_LOG_LEVEL: warn
+    depends_on:
+      - prometheus
+
+  loki:
+    image: grafana/loki:4.0.0-rc.6
+    container_name: loki
+    ports:
+      - "3100:3100"
+    command:
+      - -config.file=/etc/loki/local-config.yaml
+      - -log.level=warn
+
+  alloy:
+    image: grafana/alloy:v1.22.0
+    container_name: alloy
+    ports:
+      - "12345:12345"
+    command: run --server.http.listen-addr=0.0.0.0:12345 --storage.path=/var/lib/alloy/data /etc/alloy/config.alloy
+    volumes:
+      - ./observability/alloy/config.alloy:/etc/alloy/config.alloy
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  tempo:
+    image: grafana/tempo:main-5f336bd-2505-1
+    container_name: tempo
+    ports:
+      - "3200:3200"
+    volumes:
+      - ./observability/tempo/tempo.yml:/etc/tempo/tempo.yml
+    command:
+      - "-config.file=/etc/tempo/tempo.yml"
 
 volumes:
   postgres-data:

@@ -3,6 +3,7 @@ package flashsalesystem.notificationservice.listeners;
 import flashsalesystem.notificationservice.events.OrderEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
@@ -14,6 +15,9 @@ public class OrderEventListener
     @KafkaListener(topics = "order-events")
     public void orderEvent(OrderEvent orderEvent)
     {
-        log.info("Received order event: {}", orderEvent);
+        try(MDC.MDCCloseable ignored = MDC.putCloseable("orderId", orderEvent.orderId()))
+        {
+            log.info("Received order event: {}", orderEvent);
+        }
     }
 }
