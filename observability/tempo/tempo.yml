@@ -2,6 +2,7 @@ stream_over_http_enabled: true
 
 server:
   http_listen_port: 3200          # Tempo's query API (Grafana talks to this)
+  log_level: error
 
 distributor:
   receivers:
