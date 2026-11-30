@@ -2,7 +2,9 @@ package flashsalesystem.orderservice.controllers;
 
 import flashsalesystem.orderservice.config.SecurityConfig;
 import flashsalesystem.orderservice.enums.OrderResults;
+import flashsalesystem.orderservice.metrics.OrderMetrics;
 import flashsalesystem.orderservice.services.OrderService;
+import io.micrometer.tracing.Tracer;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -12,6 +14,8 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -35,6 +39,14 @@ class OrderControllerTest
     @MockitoBean
     private JwtDecoder jwtDecoder;
 
+    @MockitoBean
+    private OrderMetrics orderMetrics;
+
+    // A mock Tracer returns null from currentSpan(), which the controller already
+    // handles, so tests run without any tracing infrastructure.
+    @MockitoBean
+    private Tracer tracer;
+
     @Test
     void placeOrder_returns401_whenUnauthenticated() throws Exception
     {
@@ -42,6 +54,8 @@ class OrderControllerTest
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ORDER_REQUEST_JSON))
                 .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(orderMetrics);
     }
 
     @Test
@@ -54,6 +68,8 @@ class OrderControllerTest
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ORDER_REQUEST_JSON))
                 .andExpect(status().isCreated());
+
+        verify(orderMetrics).recordOutcome(OrderResults.SUCCESS);
     }
 
     @Test
@@ -66,6 +82,8 @@ class OrderControllerTest
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ORDER_REQUEST_JSON))
                 .andExpect(status().isConflict());
+
+        verify(orderMetrics).recordOutcome(OrderResults.INSUFFICIENT_STOCK);
     }
 
     @Test
